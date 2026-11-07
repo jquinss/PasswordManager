@@ -12,6 +12,7 @@ import com.jquinss.passwordmanager.vault.metadata.VaultMetadata;
 import com.jquinss.passwordmanager.vault.metadata.VaultMetadataIO;
 import com.jquinss.passwordmanager.vault.metadata.VaultMetadataInfo;
 import com.jquinss.passwordmanager.vault.repository.VaultRepository;
+import javafx.util.Pair;
 import org.bouncycastle.crypto.params.Argon2Parameters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,10 +118,9 @@ public class AuthenticationService {
 
     private VaultRepository getVaultRepository(Path vaultDbPath, String encryptionKey) {
         // Create connection to the database
-        Properties props = new Properties();
-        props.setProperty("key", encryptionKey);
         DataSource dataSource = DataSourceFactory.getDataSource(DataSourceType.SQLITE,
-                "jdbc:sqlite:file:" + vaultDbPath, props);
+                                "jdbc:sqlite:file:" + vaultDbPath,
+                                new Pair<String, String>("key", encryptionKey));
         return new VaultRepository(dataSource);
     }
 }
