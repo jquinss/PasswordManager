@@ -2,7 +2,10 @@ package com.jquinss.passwordmanager.controllers;
 
 import com.jquinss.passwordmanager.app.AppContext;
 import com.jquinss.passwordmanager.config.AppConfig;
+import com.jquinss.passwordmanager.enums.DataSourceType;
+import com.jquinss.passwordmanager.factories.DataSourceFactory;
 import com.jquinss.passwordmanager.util.misc.DialogBuilder;
+import com.jquinss.passwordmanager.vault.repository.BackupsRepository;
 import com.jquinss.passwordmanager.vault.repository.VaultRepository;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -11,9 +14,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,7 +43,9 @@ public class AppController {
                 return new RegistrationPaneController();
             }
             if (controllerClass == BackupsPaneController.class) {
-                return new BackupsPaneController();
+                Path backupsDbPath = Path.of(AppConfig.get("backups_db.path"));
+                DataSource dataSource = DataSourceFactory.getDataSource(DataSourceType.SQLITE, "jdbc:sqlite:file:" + backupsDbPath);
+                return new BackupsPaneController(new BackupsRepository(dataSource));
             }
 
             try {
