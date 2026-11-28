@@ -1,19 +1,20 @@
 package com.jquinss.passwordmanager.backup;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 
 public class BackupItem {
     private int id;
-    private final String filePath;
+    private final Path filePath;
     private final LocalDateTime creationDateTime;
     private final String fileHash;
 
-    public BackupItem(int id, String filePath, LocalDateTime creationDateTime, String fileHash) {
+    public BackupItem(int id, Path filePath, LocalDateTime creationDateTime, String fileHash) {
         this(filePath, creationDateTime, fileHash);
         this.id = id;
     }
 
-    public BackupItem(String filePath, LocalDateTime creationDateTime, String fileHash) {
+    public BackupItem(Path filePath, LocalDateTime creationDateTime, String fileHash) {
         this.filePath = filePath;
         this.creationDateTime = creationDateTime;
         this.fileHash = fileHash;
@@ -27,7 +28,7 @@ public class BackupItem {
         this.id = id;
     }
 
-    public String getFilePath() {
+    public Path getFilePath() {
         return filePath;
     }
 
