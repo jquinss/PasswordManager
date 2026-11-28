@@ -44,18 +44,23 @@ public class CryptoUtils {
         }
     }
 
-    public static String generateFileHash(Path filePath, String algorithm) throws NoSuchAlgorithmException, IOException {
-        MessageDigest digest = MessageDigest.getInstance(algorithm);
-        try (InputStream is = Files.newInputStream(filePath);
-             DigestInputStream dis = new DigestInputStream(is, digest);
-        ) {
-            byte[] buffer = new byte[8192];
+    public static String generateFileHash(Path filePath, String algorithm) throws IOException {
+        try {
+            MessageDigest digest = MessageDigest.getInstance(algorithm);
 
-            while (dis.read(buffer) != -1) {
-                // DigestInputStream updates digest automatically
+            try (InputStream is = Files.newInputStream(filePath);
+                 DigestInputStream dis = new DigestInputStream(is, digest);
+            ) {
+                byte[] buffer = new byte[8192];
+
+                while (dis.read(buffer) != -1) {
+                    // DigestInputStream updates digest automatically
+                }
             }
-        }
+            return HexFormat.of().formatHex(digest.digest());
 
-        return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
