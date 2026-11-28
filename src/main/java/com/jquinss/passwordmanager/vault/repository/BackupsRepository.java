@@ -11,8 +11,8 @@ import java.util.List;
 
 public class BackupsRepository {
     private static final String CREATE_BACKUP_TABLE_STATEMENT = """
-            CREATE TABLE IF NOT EXITS backups (backup_id INTEGER PRIMARY KEY, file_path TEXT NOT NULL,
-            creation_date TEXT NOT NULL, file_hash TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS backups (backup_id INTEGER PRIMARY KEY, file_path TEXT NOT NULL,
+            creation_date_time TEXT NOT NULL, file_sha1 TEXT NOT NULL);
             """;
     private final DataSource dataSource;
     private final BackupItemDao backupItemDao;
