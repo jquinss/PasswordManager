@@ -3,6 +3,7 @@ package com.jquinss.passwordmanager.dao;
 import com.jquinss.passwordmanager.backup.BackupItem;
 
 import javax.sql.DataSource;
+import java.nio.file.Path;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -58,9 +59,9 @@ public class DbBackupItemDao implements BackupItemDao {
     }
 
     private PreparedStatement buildAddPreparedStatement(Connection conn, BackupItem backupItem) throws SQLException {
-        String statement = "INSERT INTO backups (file_path, creation_date, file_hash) VALUES (?, ?, ?)";
+        String statement = "INSERT INTO backups (file_path, creation_date_time, file_sha1) VALUES (?, ?, ?)";
         PreparedStatement ps = conn.prepareStatement(statement);
-        ps.setString(1, backupItem.getFilePath());
+        ps.setString(1, backupItem.getFilePath().toString());
         ps.setString(2, backupItem.getCreationDateTime().format(dateTimeFormatter));
         ps.setString(3, backupItem.getFileHash());
 
@@ -76,7 +77,7 @@ public class DbBackupItemDao implements BackupItemDao {
     }
 
     private BackupItem createBackupItem(ResultSet rs) throws SQLException {
-        return new BackupItem(rs.getInt(1), rs.getString(2),
+        return new BackupItem(rs.getInt(1), Path.of(rs.getString(2)),
                 LocalDateTime.parse(rs.getString(3), dateTimeFormatter),
                 rs.getString(4));
     }
