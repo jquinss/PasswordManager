@@ -23,6 +23,59 @@ public class DialogBuilder {
         return fileChooser;
     }
 
+    public static TextInputDialog buildSingleTextFieldInputDialog(String title, String headerText,
+                                                                  String contentText) {
+        Validator validator = new Validator();
+
+        TextInputDialog dialog = new TextInputDialog();
+
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+        dialog.setContentText(contentText);
+
+        final Button okBtn = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+
+        validator.createCheck()
+                .withMethod(DialogBuilder::required)
+                .dependsOn("text", dialog.getEditor().textProperty())
+                .decorates(dialog.getEditor())
+                .immediate();
+
+        okBtn.addEventFilter(ActionEvent.ACTION, e -> {
+            if (dialog.getEditor().getText().trim().isEmpty()) {
+                Alert alert = buildAlertDialog("Error", "Input Error", "The field cannot be empty", Alert.AlertType.ERROR);
+                alert.showAndWait();
+                e.consume();
+            }
+        });
+
+        okBtn.disableProperty().bind(validator.containsErrorsProperty());
+
+        return dialog;
+    }
+
+    public static TextInputDialog buildSingleTextFieldInputDialog(String title, String headerText,
+                                                                  String contentText, String defaultInputText) {
+
+        TextInputDialog dialog = buildSingleTextFieldInputDialog(title, headerText, contentText);
+
+        dialog.getEditor().setText(defaultInputText);
+
+        return dialog;
+    }
+
+    public static TextInputDialog buildSingleTextFieldInputDialog(String title, String headerText,
+                                                                  String contentText, String defaultInputText,
+                                                                  TextFormatter<?> textFormatter) {
+
+        TextInputDialog dialog = buildSingleTextFieldInputDialog(title, headerText, contentText, defaultInputText);
+
+        dialog.getEditor().setTextFormatter(textFormatter);
+
+        return dialog;
+    }
+
+
     public static Dialog<BiValue<String, String>> buildTwoTextFieldInputDialog(String title, String headerText, String firstFieldName,
                                                                             TextField firstTextField, String secondFieldName,
                                                                             TextField secondTextField, boolean isOptionalSecondField) {
